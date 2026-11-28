@@ -1,0 +1,23 @@
+{
+  "name": "chorsu-backend",
+  "version": "1.0.0",
+  "description": "Chorsu Trade — backend API for the Uzbekistan B2B HoReCa marketplace",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "dev": "nodemon --no-warnings src/server.js"
+  },
+  "license": "ISC",
+  "engines": { "node": ">=22.5.0" },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}
