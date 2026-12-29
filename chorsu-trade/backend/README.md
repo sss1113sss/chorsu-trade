@@ -97,7 +97,7 @@ in, the order is linked to their account and shows up under `/api/orders/mine`.
 | GET    | `/api/orders/vendor/mine`     | vendor        | Orders containing your products, with your line items  |
 | PATCH  | `/api/orders/:id/status`      | vendor        | Advance New → Confirmed → Shipped → Delivered (one step at a time) |
 | GET    | `/api/payments/methods`       | —             | List supported payment methods                          |
-| POST   | `/api/payments/{payme,click,uzcard}/webhook` | — | Stub callback handlers — see note below         |
+| POST   | `/api/payments/{payme,click,uzcard}/webhook` | — | Disabled, returns 501 — see note below          |
 
 All prices are computed **server-side** from the database, never trusted from the
 client — the same for minimum-order-quantity checks. A cart line that comes in
@@ -117,8 +117,8 @@ Uzbek providers are wired to a real merchant account:
   partner (e.g. a bank's acquiring service) rather than directly.
 
 Each requires its own signed merchant agreement in Uzbekistan, so the actual
-signature verification is left as a `TODO` in `src/routes/payments.js` — wire it in
-once you have credentials from each provider.
+webhooks are disabled: they return `501` and never change an order. Implement signature
+verification in `src/routes/payments.js` once you have credentials from each provider.
 
 ## Connecting the React frontend
 

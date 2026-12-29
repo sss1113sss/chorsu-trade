@@ -1,5 +1,4 @@
 const express = require("express");
-const db = require("../db");
 
 const router = express.Router();
 
@@ -22,33 +21,10 @@ router.get("/methods", (_req, res) => res.json(METHODS));
  * licensed processing partner). Wire the real verification logic here once you
  * have merchant credentials from each provider.
  */
-router.post("/payme/webhook", (req, res) => {
-  // TODO: verify Payme's Basic-auth signature before trusting the payload.
-  handleGenericCallback(req, res, "payme");
+// Until signatures are verified, callbacks are rejected and never touch an order:
+// otherwise anyone who knows an order id could mark it as paid.
+router.post(["/payme/webhook", "/click/webhook", "/uzcard/webhook"], (_req, res) => {
+  res.status(501).json({ error: "Payment provider is not connected yet" });
 });
-
-router.post("/click/webhook", (req, res) => {
-  // TODO: verify Click's md5(click_trans_id + service_id + SECRET_KEY + ...) signature.
-  handleGenericCallback(req, res, "click");
-});
-
-router.post("/uzcard/webhook", (req, res) => {
-  // TODO: verify the signature/format required by your Uzcard/Humo processing partner.
-  handleGenericCallback(req, res, "uzcard");
-});
-
-function handleGenericCallback(req, res, provider) {
-  const { orderId, success } = req.body || {};
-  if (!orderId) return res.status(400).json({ error: "orderId is required" });
-
-  const order = db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId);
-  if (!order) return res.status(404).json({ error: "Order not found" });
-
-  // Demo behaviour only: a successful callback bumps a brand-new order to "confirmed".
-  if (success && order.status === "new") {
-    db.prepare("UPDATE orders SET status = 'confirmed' WHERE id = ?").run(orderId);
-  }
-  res.json({ ok: true, provider, orderId });
-}
 
 module.exports = router;
