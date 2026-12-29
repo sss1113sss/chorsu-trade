@@ -39,7 +39,7 @@ the `chorsu.db-wal` / `chorsu.db-shm` files next to it).
 | Variable      | Default                      | Notes                                   |
 |---------------|-------------------------------|------------------------------------------|
 | `PORT`        | `4000`                        | HTTP port                                |
-| `JWT_SECRET`  | `dev-secret-change-me`        | **Change this before deploying.**        |
+| `JWT_SECRET`  | random on every start         | **Set this before deploying**, otherwise a restart logs everyone out. The sample value from `.env.example` counts as not set. |
 | `DB_PATH`     | `./chorsu.db`                 | SQLite file location                     |
 
 ## Data model
@@ -92,7 +92,7 @@ in, the order is linked to their account and shows up under `/api/orders/mine`.
 | PATCH  | `/api/products/:id`           | vendor, owner | Edit price / MOQ / hide / rename / recategorize        |
 | DELETE | `/api/products/:id`           | vendor, owner | Remove a listing                                        |
 | POST   | `/api/orders`                 | optional      | Place an order (server re-validates prices & MOQ)      |
-| GET    | `/api/orders/:id`              | —             | Fetch one order (e.g. confirmation screen)             |
+| GET    | `/api/orders/:id`              | buyer who placed it, or vendor in it | Fetch one order; a vendor sees only their own line items |
 | GET    | `/api/orders/mine`            | buyer         | Your order history                                      |
 | GET    | `/api/orders/vendor/mine`     | vendor        | Orders containing your products, with your line items  |
 | PATCH  | `/api/orders/:id/status`      | vendor        | Advance New → Confirmed → Shipped → Delivered (one step at a time) |
