@@ -36,6 +36,12 @@ function getItems(orderId) {
   return db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId);
 }
 
+// Line items this user may see: all of them for the buyer, only their own for a vendor.
+function visibleItems(order, user) {
+  if (user.role === "vendor") return getItems(order.id).filter((it) => it.supplier_id === user.companyId);
+  return order.buyer_user_id === user.id ? getItems(order.id) : [];
+}
+
 const createSchema = z.object({
   items: z.array(z.object({ productId: z.string(), qty: z.number().int().positive() })).min(1),
   companyName: z.string().min(1),
@@ -118,11 +124,14 @@ router.get("/vendor/mine", requireAuth, requireRole("vendor"), (req, res) => {
   res.json(result);
 });
 
-// GET /api/orders/:id — fetch a single order (e.g. for the confirmation screen)
-router.get("/:id", (req, res) => {
+// GET /api/orders/:id — the buyer who placed the order, or a vendor whose products are in it.
+// Orders hold a name, phone and address and their ids are guessable, so everyone else gets
+// the same 404 as for an order that does not exist. Guests see their order in the POST response.
+router.get("/:id", requireAuth, (req, res) => {
   const order = db.prepare("SELECT * FROM orders WHERE id = ?").get(req.params.id);
-  if (!order) return res.status(404).json({ error: "Order not found" });
-  res.json(shapeOrder(order, getItems(order.id)));
+  const items = order ? visibleItems(order, req.user) : [];
+  if (items.length === 0) return res.status(404).json({ error: "Order not found" });
+  res.json(shapeOrder(order, items));
 });
 
 const statusSchema = z.object({ status: z.enum(ORDER_STATUSES) });
@@ -148,7 +157,7 @@ router.patch("/:id/status", requireAuth, requireRole("vendor"), (req, res) => {
 
   db.prepare("UPDATE orders SET status = ? WHERE id = ?").run(parsed.data.status, order.id);
   const updated = db.prepare("SELECT * FROM orders WHERE id = ?").get(order.id);
-  res.json(shapeOrder(updated, getItems(order.id)));
+  res.json(shapeOrder(updated, visibleItems(updated, req.user)));
 });
 
 module.exports = router;
